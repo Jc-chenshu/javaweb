@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+                             http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+         version="4.0">
+
+  <display-name>untitled</display-name>
+
+  <!-- Servlet 3.0+ 支持 @WebServlet 注解扫描，下面这个 FirstServlet 用注解也能注册 -->
+  <servlet>
+    <servlet-name>FirstServlet</servlet-name>
+    <servlet-class>servlet.FirstServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>FirstServlet</servlet-name>
+    <url-pattern>/first</url-pattern>
+  </servlet-mapping>
+
+  <!-- ===== 极简抖音（minidouyin）Servlet，url-pattern 统一带 /minidouyin 前缀 ===== -->
+  <servlet>
+    <servlet-name>MdyLoginServlet</servlet-name>
+    <servlet-class>com.minidouyin.servlet.LoginServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>MdyLoginServlet</servlet-name>
+    <url-pattern>/261216-minidouyin/login</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>MdyRegisterServlet</servlet-name>
+    <servlet-class>com.minidouyin.servlet.RegisterServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>MdyRegisterServlet</servlet-name>
+    <url-pattern>/261216-minidouyin/register</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>MdyLogoutServlet</servlet-name>
+    <servlet-class>com.minidouyin.servlet.LogoutServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>MdyLogoutServlet</servlet-name>
+    <url-pattern>/261216-minidouyin/logout</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>MdyUploadServlet</servlet-name>
+    <servlet-class>com.minidouyin.servlet.UploadServlet</servlet-class>
+    <multipart-config>
+      <max-file-size>524288000</max-file-size>
+      <max-request-size>550000000</max-request-size>
+    </multipart-config>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>MdyUploadServlet</servlet-name>
+    <url-pattern>/261216-minidouyin/upload</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>MdyCommentServlet</servlet-name>
+    <servlet-class>com.minidouyin.servlet.CommentServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>MdyCommentServlet</servlet-name>
+    <url-pattern>/261216-minidouyin/comment</url-pattern>
+  </servlet-mapping>
+
+  <welcome-file-list>
+    <welcome-file>index.jsp</welcome-file>
+  </welcome-file-list>
+
+</web-app>

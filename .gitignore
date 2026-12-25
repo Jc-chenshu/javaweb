@@ -1,0 +1,10 @@
+# 构建产物
+target/
+*.class
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.smarttomcat/

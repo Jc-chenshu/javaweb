@@ -1,0 +1,185 @@
+/* 极简抖音全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #161823;
+    color: #ffffff;
+    font-family: "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+}
+
+/* 顶部导航 */
+.topbar {
+    height: 56px;
+    background-color: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+}
+
+.topbar .logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.topbar .logo span {
+    color: #fe2c55;
+}
+
+.topbar a {
+    color: #ffffff;
+    text-decoration: none;
+    margin-left: 16px;
+}
+
+.topbar a:hover {
+    color: #fe2c55;
+}
+
+/* 主区域 */
+.container {
+    max-width: 480px;
+    margin: 24px auto;
+    padding: 0 12px;
+}
+
+.video-card {
+    background-color: #252632;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.video-card .title {
+    padding: 12px;
+    font-size: 16px;
+}
+
+.video-card .author {
+    padding: 0 12px 12px;
+    font-size: 13px;
+    color: #999999;
+}
+
+.video-card video {
+    width: 100%;
+    display: block;
+    background-color: #000000;
+}
+
+/* 表单 */
+.form-card {
+    background-color: #252632;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.form-card h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.form-card input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: #3a3b47;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.form-card button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: #fe2c55;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.form-card button:hover {
+    background-color: #e6264d;
+}
+
+.form-card .tip {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 13px;
+    color: #999999;
+}
+
+.form-card .tip a {
+    color: #fe2c55;
+    text-decoration: none;
+}
+
+.msg {
+    color: #fe2c55;
+    font-size: 14px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.btn-upload {
+    display: block;
+    text-align: center;
+    background-color: #fe2c55;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.empty {
+    text-align: center;
+    color: #777788;
+    padding: 40px 0;
+}
+
+/* 评论区域样式（追加到 style.css 末尾） */
+.comments {
+    padding: 4px 12px 12px;
+}
+
+.comment {
+    font-size: 14px;
+    color: #dddddd;
+    padding: 6px 0;
+    border-top: 1px solid #3a3b47;
+}
+
+.comment-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.comment-form input[type=text] {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    background-color: #3a3b47;
+    color: #ffffff;
+}
+
+.comment-form button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #fe2c55;
+    color: #ffffff;
+    cursor: pointer;
+}

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>运营数据看板 · 对接 MySQL</title>
+    <style>
+        :root {
+          --bg: #0b0f1a;
+          --panel: rgba(255, 255, 255, 0.04);
+          --panel-border: rgba(255, 255, 255, 0.08);
+          --text: #e8edf5;
+          --muted: #8b95a7;
+          --accent: #38bdf8;
+          --accent-2: #818cf8;
+          --up: #34d399;
+          --down: #f87171;
+          --bar: rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+          min-height: 100vh;
+          padding: 36px 24px;
+          color: var(--text);
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Microsoft YaHei", sans-serif;
+          background:
+            radial-gradient(900px 500px at 10% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+            radial-gradient(800px 500px at 100% 0%, rgba(129, 140, 248, 0.18), transparent 60%),
+            var(--bg);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 22px;
+        }
+
+        .header {
+          width: 100%;
+          max-width: 1080px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          flex-wrap: wrap;
+        }
+        .header h1 {
+          font-size: 22px;
+          font-weight: 700;
+          background: linear-gradient(90deg, #fff, var(--accent));
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .header .meta { font-size: 13px; color: var(--muted); }
+        .header .meta strong { color: var(--accent); }
+
+        .badge {
+          font-size: 12px;
+          padding: 5px 12px;
+          border-radius: 999px;
+          border: 1px solid var(--panel-border);
+          color: var(--muted);
+        }
+        .badge.db { color: var(--up); border-color: rgba(52, 211, 153, 0.4); }
+
+        .grid-container {
+          width: 100%;
+          max-width: 1080px;
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+          gap: 16px;
+        }
+
+        .card {
+          background: var(--panel);
+          border: 1px solid var(--panel-border);
+          border-radius: 16px;
+          padding: 22px;
+          backdrop-filter: blur(12px);
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+          transform: translateY(-3px);
+          border-color: rgba(56, 189, 248, 0.35);
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .label { font-size: 14px; color: var(--muted); outline: none; border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
+        .label:focus { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+        .icon {
+          width: 34px; height: 34px; border-radius: 10px;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 17px; background: rgba(56, 189, 248, 0.12); flex: none;
+        }
+
+        .value-row { display: flex; align-items: baseline; gap: 8px; }
+        .value { font-size: 28px; font-weight: 700; outline: none; border-radius: 8px; padding: 2px 6px; margin-left: -6px; }
+        .value:focus { background: rgba(255, 255, 255, 0.08); }
+        .unit { font-size: 13px; color: var(--muted); outline: none; border-radius: 6px; padding: 2px 6px; }
+
+        .compare { display: flex; gap: 14px; font-size: 12px; flex-wrap: wrap; }
+        .compare .item { display: flex; gap: 4px; align-items: center; }
+        .compare .up { color: var(--up); }
+        .compare .down { color: var(--down); }
+        .compare .dim { color: var(--muted); }
+        .edit-text { outline: none; border-radius: 6px; padding: 1px 5px; }
+        .edit-text:focus { background: rgba(255, 255, 255, 0.08); }
+
+        .foot { font-size: 12px; color: var(--muted); outline: none; border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
+        .foot:focus { background: rgba(255, 255, 255, 0.08); }
+
+        .actions { display: flex; gap: 8px; }
+        .btn {
+          font-size: 12px; color: var(--text);
+          background: rgba(56, 189, 248, 0.12);
+          border: 1px solid rgba(56, 189, 248, 0.3);
+          border-radius: 10px; padding: 7px 12px; cursor: pointer;
+        }
+        .btn:hover { background: rgba(56, 189, 248, 0.22); }
+        .btn.ghost { background: transparent; border-color: var(--panel-border); }
+
+        .spark { width: 100%; height: 44px; }
+
+        .hint { font-size: 13px; color: var(--muted); }
+        .hint code { color: var(--accent); }
+
+        .toast {
+          position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+          background: rgba(20, 26, 38, 0.95); border: 1px solid var(--panel-border);
+          padding: 10px 18px; border-radius: 12px; font-size: 13px;
+          opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+        }
+        .toast.show { opacity: 1; }
+        .toast.ok { color: var(--up); }
+        .toast.err { color: var(--down); }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>运营数据看板</h1>
+    <div style="display:flex;gap:12px;align-items:center;">
+        <span class="meta">数据更新于 <strong id="updatedAt">--</strong></span>
+        <span class="badge" id="sourceBadge">加载中…</span>
+    </div>
+</div>
+
+<div class="grid-container" id="grid"></div>
+
+<p class="hint">双击卡片上的标题 / 数值 / 单位 / 同比 / 备注可直接修改，点「保存」写入数据库；接口未启动时自动使用演示数据。</p>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    /* ===== 接口地址（相对路径，和 webapp 下的 api 目录对应） ===== */
+    const API_GET  = "getCard.jsp";
+    const API_SAVE = "updateCard.jsp";
+
+    /* ===== 接口不可用时的兜底演示数据（字段与数据库表一致） ===== */
+    const FALLBACK_DATA = [
+      { id: 1, title: "页面浏览量", value: 28491, unit: "次",  yoy: "+12.4%", mom: "+3.2%",  trend: "up",   detail: "首页 + 商品详情页，去重前 PV", trendData: [3100,3400,2900,3800,4200,5100,5091] },
+      { id: 2, title: "成交订单数", value: 1206,   unit: "单",  yoy: "+5.7%",  mom: "-1.4%", trend: "down", detail: "已支付订单，不含取消与退款", trendData: [150,172,148,190,205,178,163] },
+      { id: 3, title: "成交金额",   value: 86320,  unit: "元",  yoy: "-2.3%", mom: "+4.6%", trend: "up",   detail: "支付金额，未扣退款与佣金",   trendData: [9200,10100,8800,11200,12400,13000,21620] },
+      { id: 4, title: "客单价",     value: 71.58,  unit: "元",  yoy: "+2.1%",  mom: "+6.0%", trend: "up",   detail: "成交金额 ÷ 成交订单数",     trendData: [64,66,60,69,72,73,71.58] }
+    ];
+
+    let cards = []; // 当前页面数据
+
+    const grid = document.getElementById("grid");
+    const badge = document.getElementById("sourceBadge");
+    const toastEl = document.getElementById("toast");
+
+    /* ===== 工具 ===== */
+    const fmt = (n) => Number(n).toLocaleString("zh-CN");
+
+    function toast(msg, type = "ok") {
+      toastEl.textContent = msg;
+      toastEl.className = "toast show " + type;
+      setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    // 解析 "+12.4%" / "-2.3%" 判断涨跌着色
+    function tone(text) {
+      if (!text) return "dim";
+      return String(text).trim().startsWith("-") ? "down" : "up";
+    }
+
+    function sparkline(data) {
+      if (!data || !data.length) return "";
+      const w = 220, h = 44, max = Math.max(...data), min = Math.min(...data);
+      const pts = data.map((v, i) => {
+        const x = (i / (data.length - 1)) * w;
+        const y = h - ((v - min) / (max - min || 1)) * (h - 8) - 4;
+        return [x, y];
+      });
+      const line = pts.map(p => p.join(",")).join(" ");
+      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+        <polygon points="0,${h} ${line} ${w},${h}" fill="#38bdf8" opacity="0.12" />
+        <polyline points="${line}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      </svg>`;
+    }
+
+    /* ===== 渲染 ===== */
+    function render() {
+      grid.innerHTML = "";
+      cards.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.dataset.id = m.id;
+
+        card.innerHTML = `
+          <div class="head">
+            <span class="label edit-text" contenteditable="true" data-field="title">${m.title}</span>
+            <span class="icon">📊</span>
+          </div>
+          <div class="value-row">
+            <span class="value edit-text" contenteditable="true" data-field="value">${fmt(m.value)}</span>
+            <span class="unit edit-text" contenteditable="true" data-field="unit">${m.unit}</span>
+          </div>
+          ${sparkline(m.trendData)}
+          <div class="compare">
+            <span class="item">同比 <span class="edit-text ${tone(m.yoy)}" contenteditable="true" data-field="yoy">${m.yoy}</span></span>
+            <span class="item">环比 <span class="edit-text ${tone(m.mom)}" contenteditable="true" data-field="mom">${m.mom}</span></span>
+          </div>
+          <div class="foot edit-text" contenteditable="true" data-field="detail">${m.detail}</div>
+          <div class="actions">
+            <button class="btn save-btn">保存到数据库</button>
+            <button class="btn ghost reset-btn">还原本卡</button>
+          </div>`;
+
+        // 保存：收集当前卡片字段，POST 到后端
+        card.querySelector(".save-btn").addEventListener("click", () => saveCard(card));
+        card.querySelector(".reset-btn").addEventListener("click", () => {
+          const origin = cards.find(c => c.id === Number(card.dataset.id));
+          renderField(card, origin);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderField(card, data) {
+      card.querySelector('[data-field="title"]').textContent = data.title;
+      card.querySelector('[data-field="value"]').textContent = fmt(data.value);
+      card.querySelector('[data-field="unit"]').textContent = data.unit;
+      card.querySelector('[data-field="yoy"]').textContent = data.yoy;
+      card.querySelector('[data-field="mom"]').textContent = data.mom;
+      card.querySelector('[data-field="detail"]').textContent = data.detail;
+    }
+
+    // 从 DOM 收集字段（value 去掉千分位、逗号、货币符号后转数字）
+    function collectCard(card) {
+      const get = (f) => card.querySelector(`[data-field="${f}"]`).textContent.trim();
+      const rawValue = get("value").replace(/[^\d.\-]/g, "");
+      return {
+        id: Number(card.dataset.id),
+        title: get("title"),
+        value: Number(rawValue) || 0,
+        unit: get("unit"),
+        yoy: get("yoy"),
+        mom: get("mom"),
+        trend: tone(get("yoy")),
+        detail: get("detail")
+      };
+    }
+
+    /* ===== 后端交互 ===== */
+    async function loadFromServer() {
+      const res = await fetch(API_GET);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const list = await res.json();
+      if (!Array.isArray(list) || !list.length) throw new Error("空数据");
+      return list;
+    }
+
+    async function init() {
+      try {
+        cards = await loadFromServer();
+        badge.textContent = "数据库";
+        badge.classList.add("db");
+      } catch (e) {
+        cards = JSON.parse(JSON.stringify(FALLBACK_DATA));
+        badge.textContent = "演示数据（接口未连接）";
+        badge.classList.remove("db");
+      }
+      document.getElementById("updatedAt").textContent =
+        new Date().toLocaleString("zh-CN", { hour12: false });
+      render();
+    }
+
+    async function saveCard(card) {
+      const payload = collectCard(card);
+      try {
+        const res = await fetch(API_SAVE, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+          body: new URLSearchParams(payload)
+        });
+        const result = await res.json();
+        if (result.success) {
+          // 同步到本地内存
+          const origin = cards.find(c => c.id === payload.id);
+          Object.assign(origin || {}, payload);
+          toast("保存成功");
+        } else {
+          toast("保存失败：后端返回错误", "err");
+        }
+      } catch (e) {
+        // 后端不可用时，仅在内存改，刷新回退演示数据
+        const origin = cards.find(c => c.id === payload.id);
+        Object.assign(origin || {}, payload);
+        toast("未连接数据库，改动仅保存在当前页面", "err");
+      }
+    }
+
+    init();
+</script>
+</body>
+</html>

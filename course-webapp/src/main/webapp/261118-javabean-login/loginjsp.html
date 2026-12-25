@@ -1,0 +1,27 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>loginjsp.html</title>
+    <script type="text/javascript">
+        function check() {
+            if(myform.username.value==""){
+                alert("请输入用户名！");
+                return false;
+            }
+            if(myform.password.value==""){
+                alert("请输入密码！");
+                return false;
+            }
+        }
+    </script>
+</head>
+<body>
+<h3>管理员登录</h3>
+<form action="loginBean.jsp" method="post" name="myform" onsubmit="return check()">
+    账号：<input type="text" name="username"><br><br>
+    密码：<input type="password" name="password"><br><br>
+    <input type="submit" value="登录">
+    <input type="reset" value="重置">
+</form>
+</body>
+</html>
